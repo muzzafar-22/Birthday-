@@ -5,7 +5,8 @@ import { motion } from "framer-motion"
 import { Heart, Gift, Cake, Star } from "lucide-react"
 
 function calculateTimeLeft(targetDate) {
-  const difference = targetDate - new Date()
+  const date = new Date(targetDate)
+  const difference = date - new Date()
   let timeLeft = {}
 
   if (difference > 0) {
@@ -20,21 +21,25 @@ function calculateTimeLeft(targetDate) {
   return timeLeft
 }
 
-export default function Countdown({ targetDate, onCountdownEnd }) {
+export default function Countdown({ onCountdownEnd }) {
+  // Fixed target date: August 22, 2025 at 12:05 AM
+  const targetDate = new Date("2025-08-21T23:22:00")
+
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(targetDate))
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    const timer = setInterval(() => {
       const updated = calculateTimeLeft(targetDate)
-
       setTimeLeft(updated)
+
       if (!updated || Object.keys(updated).length <= 0) {
-        onCountdownEnd()
+        clearInterval(timer)
+        onCountdownEnd?.()
       }
     }, 1000)
 
-    return () => clearTimeout(timer)
-  }, [timeLeft, targetDate])
+    return () => clearInterval(timer)
+  }, [targetDate, onCountdownEnd])
 
   const icons = [
     <Heart key="heart" className="text-pink-500 fill-pink-200" />,
